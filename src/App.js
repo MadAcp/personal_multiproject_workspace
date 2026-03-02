@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import useLocalStorage from './hooks/useLocalStorage';
 import { DEFAULT_SETTINGS } from './constants';
 import Sidebar from './components/layout/Sidebar';
@@ -12,9 +13,14 @@ import SettingsView from './components/views/SettingsView';
 export default function App() {
     const [projects, setProjects] = useLocalStorage('zenith_projects', []);
     const [settings, setSettings] = useLocalStorage('zenith_settings', DEFAULT_SETTINGS);
-    const [currentPath, setCurrentPath] = useState('dashboard');
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const location = useLocation();
+
+    // Close mobile menu on every route change
+    useEffect(() => {
+        setMobileMenuOpen(false);
+    }, [location]);
 
     const stats = useMemo(() => {
         const totalProjects = projects.length;
@@ -27,11 +33,6 @@ export default function App() {
     const deleteProject = (id) => setProjects(projects.filter(p => p.id !== id));
     const updateProject = (id, updated) => setProjects(projects.map(p => p.id === id ? { ...p, ...updated } : p));
     const toggleTheme = () => setSettings(s => ({ ...s, theme: s.theme === 'light' ? 'dark' : 'light' }));
-
-    const navigate = (path) => {
-        setCurrentPath(path);
-        setMobileMenuOpen(false);
-    };
 
     return (
         <div
@@ -51,30 +52,21 @@ export default function App() {
                 sidebarOpen={sidebarOpen}
                 setSidebarOpen={setSidebarOpen}
                 mobileMenuOpen={mobileMenuOpen}
-                currentPath={currentPath}
-                navigate={navigate}
             />
 
             <main className={`flex-1 p-6 lg:p-10 pt-24 lg:pt-10 sidebar-transition ${sidebarOpen ? 'lg:ml-72' : 'lg:ml-20'}`}>
                 <AppHeader
-                    currentPath={currentPath}
                     settings={settings}
                     toggleTheme={toggleTheme}
-                    navigate={navigate}
                 />
 
-                {currentPath === 'dashboard' && (
-                    <DashboardView stats={stats} projects={projects} navigate={navigate} />
-                )}
-                {currentPath === 'projects' && (
-                    <ProjectsView projects={projects} onDelete={deleteProject} onUpdate={updateProject} />
-                )}
-                {currentPath === 'create' && (
-                    <CreateProjectView onAdd={addProject} onCancel={() => navigate('dashboard')} />
-                )}
-                {currentPath === 'settings' && (
-                    <SettingsView settings={settings} setSettings={setSettings} />
-                )}
+                <Routes>
+                    <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                    <Route path="/dashboard" element={<DashboardView stats={stats} projects={projects} />} />
+                    <Route path="/projects" element={<ProjectsView projects={projects} onDelete={deleteProject} onUpdate={updateProject} />} />
+                    <Route path="/create" element={<CreateProjectView onAdd={addProject} />} />
+                    <Route path="/settings" element={<SettingsView settings={settings} setSettings={setSettings} />} />
+                </Routes>
             </main>
         </div>
     );

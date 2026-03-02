@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { FolderRoot, CheckCircle2, DollarSign, AlertCircle, ChevronRight } from 'lucide-react';
 import Card from '../ui/Card';
 import Badge from '../ui/Badge';
@@ -38,7 +39,9 @@ const ProjectCard = ({ project }) => (
     </Card>
 );
 
-const DashboardView = ({ stats, projects, navigate }) => (
+const DashboardView = ({ stats, projects }) => {
+    const navigate = useNavigate();
+    return (
     <div className="space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <StatCard
@@ -70,7 +73,7 @@ const DashboardView = ({ stats, projects, navigate }) => (
                 <div className="col-span-full py-20 flex flex-col items-center text-[var(--text-muted)] border-2 border-dashed border-[var(--border)] rounded-2xl">
                     <AlertCircle size={48} className="mb-4 opacity-20" />
                     <p>No projects found. Create your first workspace!</p>
-                    <button onClick={() => navigate('create')} className="mt-4 text-[var(--accent)] font-semibold">
+                    <button onClick={() => navigate('/create')} className="mt-4 text-[var(--accent)] font-semibold">
                         Get Started &rarr;
                     </button>
                 </div>
@@ -81,7 +84,8 @@ const DashboardView = ({ stats, projects, navigate }) => (
             )}
         </div>
     </div>
-);
+    );
+};
 
 export default DashboardView;
 

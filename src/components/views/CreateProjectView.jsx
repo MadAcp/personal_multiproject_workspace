@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { PlusCircle, CheckCircle2, Trash2 } from 'lucide-react';
 import Card from '../ui/Card';
 import { CATEGORIES } from '../../constants';
@@ -41,7 +42,8 @@ const TaskInput = ({ task, index, onUpdate, onRemove }) => (
     </div>
 );
 
-const CreateProjectView = ({ onAdd, onCancel }) => {
+const CreateProjectView = ({ onAdd }) => {
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({ name: '', tag: 'Work', budget: '', description: '' });
     const [tasks, setTasks] = useState([{ name: 'Initial Planning', cost: '500', active: true }]);
     const [errors, setErrors] = useState({});
@@ -63,7 +65,7 @@ const CreateProjectView = ({ onAdd, onCancel }) => {
         if (!formData.budget) newErrors.budget = 'Overall budget is required';
         if (Object.keys(newErrors).length > 0) return setErrors(newErrors);
         onAdd({ ...formData, tasks });
-        onCancel();
+        navigate('/dashboard');
     };
 
     const plannedAllocation = tasks.reduce((sum, t) => sum + (Number(t.cost) || 0), 0);
@@ -142,7 +144,7 @@ const CreateProjectView = ({ onAdd, onCancel }) => {
                             </div>
                         </div>
                         <button onClick={handleSubmit} className="btn-primary w-full mt-4 py-4">Create Workspace</button>
-                        <button onClick={onCancel} className="w-full text-[var(--text-muted)] font-bold text-sm">Cancel</button>
+                        <button onClick={() => navigate('/dashboard')} className="w-full text-[var(--text-muted)] font-bold text-sm">Cancel</button>
                     </div>
                 </Card>
             </div>
